@@ -13,6 +13,7 @@ Handy for presentations, screen sharing, recordings, or just finding the pointer
 [![Build and Release](https://github.com/gavc/YellowPoint/actions/workflows/release.yml/badge.svg)](https://github.com/gavc/YellowPoint/actions/workflows/release.yml)
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+[![MIT license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 <img src="docs/images/highlight.png" alt="A translucent yellow circle highlighting the mouse pointer over a chart" width="760">
 
@@ -95,6 +96,8 @@ dotnet test yellowpoint.sln               # run the tests
 
 The [release workflow](.github/workflows/release.yml) then tests, builds and publishes both zips to GitHub Releases.
 
-## Credits
+## License
 
-Icon from [Flaticon](https://www.flaticon.com/).
+YellowPoint is released under the [MIT License](LICENSE).
+
+The app icon is not covered by that license. It is the [Cursor icon](https://www.flaticon.com/free-icon/cursor_5340828) from [Flaticon](https://www.flaticon.com/), used under Flaticon's own terms.
