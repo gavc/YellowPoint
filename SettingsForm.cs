@@ -4,191 +4,189 @@ namespace YellowPoint;
 
 public sealed class SettingsForm : Form
 {
+    private const string RepositoryUrl = "https://github.com/gavc/YellowPoint";
+
     private readonly NumericUpDown _diameterInput;
     private readonly NumericUpDown _opacityInput;
     private readonly Button _colorButton;
-    private readonly Label _colorPreviewLabel;
-    private int _selectedColorArgb;
-
-    public AppSettings UpdatedSettings { get; private set; }
+    private readonly Label _colorNameLabel;
 
     public SettingsForm(AppSettings current)
     {
-        _selectedColorArgb = current.ColorArgb;
-        var productVersion = Application.ProductVersion;
-        Text = string.IsNullOrWhiteSpace(productVersion)
-            ? "YellowPoint Settings"
-            : $"YellowPoint Settings v{productVersion}";
+        SuspendLayout();
+
+        // ProductVersion carries a "+<commit>" suffix that is noise in a title bar.
+        Text = $"YellowPoint Settings v{Application.ProductVersion.Split('+')[0]}";
+        AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
+        AutoSize = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
-        StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(340, 240);
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.CenterScreen;
 
-        var diameterLabel = new Label
-        {
-            Text = "Diameter (px):",
-            AutoSize = true,
-            Location = new Point(20, 20)
-        };
+        _diameterInput = CreateNumberInput(
+            AppSettings.MinDiameter,
+            AppSettings.MaxDiameter,
+            current.Diameter);
 
-        _diameterInput = new NumericUpDown
-        {
-            Minimum = 10,
-            Maximum = 200,
-            Value = Math.Clamp(current.Diameter, 10, 200),
-            Location = new Point(160, 16),
-            Width = 120
-        };
-
-        var opacityLabel = new Label
-        {
-            Text = "Opacity (%):",
-            AutoSize = true,
-            Location = new Point(20, 60)
-        };
-
-        _opacityInput = new NumericUpDown
-        {
-            Minimum = 10,
-            Maximum = 100,
-            Value = (decimal)(Math.Clamp(current.Opacity, 0.1, 1.0) * 100),
-            Location = new Point(160, 56),
-            Width = 120
-        };
-
-        var colorLabel = new Label
-        {
-            Text = "Color:",
-            AutoSize = true,
-            Location = new Point(20, 100)
-        };
+        _opacityInput = CreateNumberInput(
+            (decimal)(AppSettings.MinOpacity * 100),
+            (decimal)(AppSettings.MaxOpacity * 100),
+            (decimal)(current.Opacity * 100));
 
         _colorButton = new Button
         {
-            Text = "",
-            Location = new Point(160, 96),
-            Size = new Size(40, 24),
-            BackColor = Color.FromArgb(_selectedColorArgb),
+            AccessibleName = "Choose highlight color",
+            Size = new Size(48, 26),
+            Margin = new Padding(3, 3, 6, 3),
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand
         };
-        _colorButton.FlatAppearance.BorderSize = 1;
         _colorButton.FlatAppearance.BorderColor = SystemColors.GrayText;
         _colorButton.Click += (_, _) => ChooseColor();
 
-        _colorPreviewLabel = new Label
+        _colorNameLabel = new Label
         {
-            Text = GetColorDisplayName(Color.FromArgb(_selectedColorArgb)),
             AutoSize = true,
-            Location = new Point(210, 100),
+            Anchor = AnchorStyles.Left,
             ForeColor = SystemColors.GrayText
         };
 
-        var okButton = new Button
-        {
-            Text = "OK",
-            DialogResult = DialogResult.OK,
-            Location = new Point(120, 150),
-            Width = 80,
-            AutoSize = true,
-            MinimumSize = new Size(80, 32)
-        };
+        ShowColor(current.HighlightColor);
 
-        var cancelButton = new Button
-        {
-            Text = "Cancel",
-            DialogResult = DialogResult.Cancel,
-            Location = new Point(210, 150),
-            Width = 80,
-            AutoSize = true,
-            MinimumSize = new Size(80, 32)
-        };
+        var colorPanel = CreateFlowPanel();
+        colorPanel.Controls.AddRange([_colorButton, _colorNameLabel]);
 
         var hotkeyLabel = new Label
         {
-            Text = "Ctrl+Alt+Y to Show/Hide",
+            Text = "Press Ctrl+Alt+Y to show or hide the highlight.",
             AutoSize = true,
-            Location = new Point(20, 130),
-            ForeColor = SystemColors.GrayText,
-            Font = new Font(Font.FontFamily, Font.Size - 1f)
+            Margin = new Padding(3, 12, 3, 12),
+            ForeColor = SystemColors.GrayText
         };
 
         var repoLink = new LinkLabel
         {
-            Text = "YellowPoint",
+            Text = "YellowPoint on GitHub",
             AutoSize = true,
-            LinkColor = Color.RoyalBlue,
-            ActiveLinkColor = Color.DodgerBlue,
-            VisitedLinkColor = Color.MediumPurple,
-            Location = new Point(20, 160),
-            Anchor = AnchorStyles.Left | AnchorStyles.Bottom
+            Anchor = AnchorStyles.Left,
+            LinkColor = Application.IsDarkModeEnabled ? Color.LightSkyBlue : Color.RoyalBlue
         };
-
         repoLink.LinkClicked += (_, _) =>
+            Process.Start(new ProcessStartInfo(RepositoryUrl) { UseShellExecute = true })?.Dispose();
+
+        var okButton = CreateDialogButton("OK", DialogResult.OK);
+        var cancelButton = CreateDialogButton("Cancel", DialogResult.Cancel);
+
+        var buttonPanel = CreateFlowPanel();
+        buttonPanel.Anchor = AnchorStyles.Right;
+        buttonPanel.Margin = new Padding(24, 0, 0, 0);
+        buttonPanel.Controls.AddRange([okButton, cancelButton]);
+
+        var layout = new TableLayoutPanel
         {
-            Process.Start(new ProcessStartInfo("https://github.com/gavc/YellowPoint")
-            {
-                UseShellExecute = true
-            });
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            Padding = new Padding(16)
         };
+        AddRow(layout, CreateFieldLabel("&Diameter (px):"), _diameterInput);
+        AddRow(layout, CreateFieldLabel("&Opacity (%):"), _opacityInput);
+        AddRow(layout, CreateFieldLabel("&Color:"), colorPanel);
+        layout.Controls.Add(hotkeyLabel, 0, 3);
+        layout.SetColumnSpan(hotkeyLabel, 2);
+        layout.Controls.Add(repoLink, 0, 4);
+        layout.Controls.Add(buttonPanel, 1, 4);
 
-        Controls.AddRange(new Control[] { diameterLabel, _diameterInput, opacityLabel, _opacityInput, colorLabel, _colorButton, _colorPreviewLabel, okButton, cancelButton, hotkeyLabel, repoLink });
-
+        Controls.Add(layout);
         AcceptButton = okButton;
         CancelButton = cancelButton;
 
-        UpdatedSettings = new AppSettings
-        {
-            Diameter = current.Diameter,
-            Opacity = current.Opacity,
-            ColorArgb = current.ColorArgb
-        };
-
-        FormClosing += (_, e) =>
-        {
-            if (DialogResult == DialogResult.OK)
-            {
-                UpdatedSettings = new AppSettings
-                {
-                    Diameter = (int)_diameterInput.Value,
-                    Opacity = (double)_opacityInput.Value / 100d,
-                    ColorArgb = _selectedColorArgb
-                };
-            }
-        };
+        ResumeLayout(performLayout: true);
     }
+
+    public AppSettings UpdatedSettings => new()
+    {
+        Diameter = (int)_diameterInput.Value,
+        Opacity = (double)_opacityInput.Value / 100d,
+        ColorArgb = _colorButton.BackColor.ToArgb()
+    };
 
     private void ChooseColor()
     {
         using var dialog = new ColorDialog
         {
             FullOpen = true,
-            Color = Color.FromArgb(_selectedColorArgb),
+            Color = _colorButton.BackColor,
             AnyColor = true,
             SolidColorOnly = true
         };
 
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
-            _selectedColorArgb = dialog.Color.ToArgb();
-            _colorButton.BackColor = dialog.Color;
-            _colorPreviewLabel.Text = GetColorDisplayName(dialog.Color);
+            ShowColor(dialog.Color);
         }
     }
 
+    private void ShowColor(Color color)
+    {
+        _colorButton.BackColor = color;
+        _colorNameLabel.Text = GetColorDisplayName(color);
+    }
+
+    private static void AddRow(TableLayoutPanel layout, Control label, Control input)
+    {
+        var row = layout.RowCount++;
+        layout.Controls.Add(label, 0, row);
+        layout.Controls.Add(input, 1, row);
+    }
+
+    private static Label CreateFieldLabel(string text) => new()
+    {
+        Text = text,
+        AutoSize = true,
+        Anchor = AnchorStyles.Left
+    };
+
+    private static NumericUpDown CreateNumberInput(decimal minimum, decimal maximum, decimal value) => new()
+    {
+        Minimum = minimum,
+        Maximum = maximum,
+        Value = Math.Clamp(value, minimum, maximum),
+        Width = 120,
+        Margin = new Padding(3, 5, 3, 5)
+    };
+
+    private static Button CreateDialogButton(string text, DialogResult result) => new()
+    {
+        Text = text,
+        DialogResult = result,
+        AutoSize = true,
+        MinimumSize = new Size(84, 30)
+    };
+
+    private static FlowLayoutPanel CreateFlowPanel() => new()
+    {
+        AutoSize = true,
+        AutoSizeMode = AutoSizeMode.GrowAndShrink,
+        Margin = Padding.Empty,
+        WrapContents = false
+    };
+
     private static string GetColorDisplayName(Color color)
     {
-        // Try to find a known color name, otherwise show hex
-        foreach (KnownColor kc in Enum.GetValues<KnownColor>())
+        foreach (var knownColor in Enum.GetValues<KnownColor>())
         {
-            var known = Color.FromKnownColor(kc);
-            if (known.ToArgb() == color.ToArgb() && !known.IsSystemColor)
+            var known = Color.FromKnownColor(knownColor);
+            if (!known.IsSystemColor && known.ToArgb() == color.ToArgb())
             {
-                return kc.ToString();
+                return knownColor.ToString();
             }
         }
+
         return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 }

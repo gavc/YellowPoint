@@ -1,22 +1,19 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 
 namespace YellowPoint;
 
-[SupportedOSPlatform("windows")]
 internal static class NativeMethods
 {
     private const byte AC_SRC_OVER = 0x00;
     private const byte AC_SRC_ALPHA = 0x01;
     private const int ULW_ALPHA = 0x00000002;
 
-    public const int WM_NCHITTEST = 0x0084;
-    public const int HTTRANSPARENT = -1;
     public const int WM_HOTKEY = 0x0312;
     public const int WM_QUERYENDSESSION = 0x0011;
     public const int MOD_ALT = 0x0001;
     public const int MOD_CONTROL = 0x0002;
+    public const int MOD_NOREPEAT = 0x4000;
 
     public const int WS_EX_TRANSPARENT = 0x00000020;
     public const int WS_EX_LAYERED = 0x00080000;
@@ -30,6 +27,10 @@ internal static class NativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("user32.dll")]
+    public static extern bool SetForegroundWindow(IntPtr hWnd);
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll", SetLastError = true)]

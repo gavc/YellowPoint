@@ -13,4 +13,14 @@ public sealed class MainWindowMessageRouterTests
 
         Assert.Equal(MainWindowMessageAction.Default, action);
     }
+
+    [Fact]
+    public void HotkeyMessageTogglesHighlight()
+    {
+        var action = MainWindowMessageRouter.GetAction(
+            NativeMethods.WM_HOTKEY,
+            MainWindowMessageRouter.HotkeyId);
+
+        Assert.Equal(MainWindowMessageAction.ToggleHighlight, action);
+    }
 }

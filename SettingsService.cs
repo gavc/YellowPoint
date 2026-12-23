@@ -57,8 +57,8 @@ public sealed class SettingsService
 
     private static AppSettings Sanitize(AppSettings settings)
     {
-        settings.Diameter = Math.Clamp(settings.Diameter, 10, 200);
-        settings.Opacity = Math.Clamp(settings.Opacity, 0.1, 1.0);
+        settings.Diameter = Math.Clamp(settings.Diameter, AppSettings.MinDiameter, AppSettings.MaxDiameter);
+        settings.Opacity = Math.Clamp(settings.Opacity, AppSettings.MinOpacity, AppSettings.MaxOpacity);
         return settings;
     }
 

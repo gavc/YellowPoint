@@ -1,5 +1,4 @@
 using System.Text;
-using System.Threading;
 
 namespace YellowPoint;
 
@@ -17,16 +16,7 @@ internal static class AppLogger
 
     public static void LogWarning(string message) => Write("WARN", message, null);
 
-    public static void LogException(string context, Exception? exception)
-    {
-        if (exception is null)
-        {
-            Write("ERROR", context, null);
-            return;
-        }
-
-        Write("ERROR", context, exception);
-    }
+    public static void LogException(string context, Exception exception) => Write("ERROR", context, exception);
 
     private static void Write(string level, string message, Exception? exception)
     {

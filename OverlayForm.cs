@@ -1,4 +1,5 @@
 using System.ComponentModel;
+
 namespace YellowPoint;
 
 public sealed class OverlayForm : Form
@@ -43,17 +44,6 @@ public sealed class OverlayForm : Form
         {
             AppLogger.LogException("Failed to initialize the layered overlay window.", ex);
         }
-    }
-
-    protected override void WndProc(ref Message m)
-    {
-        if (m.Msg == NativeMethods.WM_NCHITTEST)
-        {
-            m.Result = (IntPtr)NativeMethods.HTTRANSPARENT;
-            return;
-        }
-
-        base.WndProc(ref m);
     }
 
     public void ApplySettings(AppSettings settings)

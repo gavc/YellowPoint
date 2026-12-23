@@ -1,10 +1,5 @@
-using System.Runtime.Versioning;
-using System.Threading;
-using System.Threading.Tasks;
-
 namespace YellowPoint;
 
-[SupportedOSPlatform("windows")]
 static class Program
 {
     private const string SingleInstanceMutexName = @"Local\YellowPoint.SingleInstance";
@@ -28,9 +23,8 @@ static class Program
 
         ConfigureGlobalExceptionHandling();
 
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
+        Application.SetColorMode(SystemColorMode.System);
         AppLogger.LogInfo("Application started.");
         Application.Run(new MainForm());
         AppLogger.LogInfo("Application exited.");

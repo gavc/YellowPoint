@@ -7,8 +7,8 @@ internal static class OverlayBitmapRenderer
 {
     public static Bitmap Render(AppSettings settings)
     {
-        var diameter = Math.Clamp(settings.Diameter, 10, 200);
-        var opacity = Math.Clamp(settings.Opacity, 0.1, 1.0);
+        var diameter = Math.Clamp(settings.Diameter, AppSettings.MinDiameter, AppSettings.MaxDiameter);
+        var opacity = Math.Clamp(settings.Opacity, AppSettings.MinOpacity, AppSettings.MaxOpacity);
         var alpha = (int)Math.Round(opacity * byte.MaxValue, MidpointRounding.AwayFromZero);
         var bitmap = new Bitmap(diameter, diameter, PixelFormat.Format32bppPArgb);
 
