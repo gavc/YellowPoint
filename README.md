@@ -100,4 +100,4 @@ The [release workflow](.github/workflows/release.yml) then tests, builds and pub
 
 YellowPoint is released under the [MIT License](LICENSE).
 
-The app icon is not covered by that license. It is the [Cursor icon](https://www.flaticon.com/free-icon/cursor_5340828) from [Flaticon](https://www.flaticon.com/), used under Flaticon's own terms.
+The app icon is not covered by that license and is used under Flaticon's own terms: <a href="https://www.flaticon.com/free-icons/pointer" title="pointer icons">Pointer icons created by Ivan Abirawa - Flaticon</a> ([original icon](https://www.flaticon.com/free-icon/cursor_5340828)).
